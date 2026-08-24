@@ -23,10 +23,8 @@ export function CopyCode({ code, label = "Kód" }: { code: string; label?: strin
       type="button"
       onClick={copy}
       className={cn(
-        "inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-xs transition-colors",
-        ok
-          ? "border-ok/50 bg-ok/15 text-ok"
-          : "border-brass/50 bg-brass/10 text-brass hover:bg-brass/20",
+        "inline-flex items-center gap-2 rounded-full px-3 py-1.5 font-mono text-xs transition-colors duration-[var(--motion-quick)]",
+        ok ? "bg-ok/15 text-ok" : "bg-fg/8 text-muted hover:bg-fg/12 hover:text-fg",
       )}
     >
       {ok ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}

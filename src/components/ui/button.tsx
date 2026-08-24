@@ -3,19 +3,18 @@ import { cn } from "@/lib/utils";
 import type { ButtonHTMLAttributes } from "react";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 font-display tracking-[0.14em] uppercase transition-transform duration-[var(--motion-quick)] disabled:opacity-45 disabled:pointer-events-none active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/70",
+  "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[transform,background-color,box-shadow,opacity] duration-[var(--motion-quick)] ease-[var(--ease-out)] disabled:opacity-40 disabled:pointer-events-none active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hart/45",
   {
     variants: {
       variant: {
-        primary: "bg-hart text-white hover:bg-hart-hover",
-        brass: "bg-brass text-ink hover:brightness-110",
-        ghost: "bg-transparent text-muted border border-border hover:bg-surface-2 hover:text-fg",
-        subtle: "bg-surface-2 text-fg border border-border hover:border-border-strong",
+        primary: "bg-hart text-on-hart hover:bg-hart-hover",
+        ghost: "bg-transparent text-muted hover:bg-fg/8 hover:text-fg",
+        subtle: "bg-fg/6 text-fg hover:bg-fg/10",
       },
       size: {
-        sm: "h-10 px-3 text-xs",
+        sm: "h-10 px-3.5 text-sm",
         md: "h-11 px-4 text-sm",
-        lg: "h-12 px-5 text-sm",
+        lg: "h-12 px-5 text-[15px]",
         icon: "size-11 p-0",
       },
     },
