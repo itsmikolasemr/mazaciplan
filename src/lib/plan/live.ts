@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
-import { brandFromVin, yearFromVin } from "./sources";
-import type { VinDecode } from "./types";
+import { brandFromVin, yearFromVin } from "./sources.ts";
+import type { VinDecode } from "./types.ts";
+import { mergeVinDecode } from "./vin.ts";
 
 type NhtsaFlat = {
   Results?: Array<Record<string, string>>;
@@ -13,42 +14,23 @@ export const decodeVinLive = createServerFn({ method: "POST" })
     if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) {
       return { ok: false, error: "VIN musí mít 17 znaků (bez I, O, Q)." };
     }
-    const wmiBrand = brandFromVin(vin);
-    const wmiYear = yearFromVin(vin);
     try {
       const url = `https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/${encodeURIComponent(vin)}?format=json`;
       const res = await fetch(url, { headers: { Accept: "application/json" } });
       if (!res.ok) throw new Error(`NHTSA HTTP ${res.status}`);
       const body = (await res.json()) as NhtsaFlat;
       const row = body.Results?.[0] ?? {};
-      const pick = (k: string) => {
-        const v = row[k];
-        return v && v !== "Not Applicable" && v !== "" ? v : undefined;
-      };
-      const decode: VinDecode = {
-        vin,
-        brand: pick("Make") ?? wmiBrand,
-        model: pick("Model"),
-        year: pick("ModelYear") ? Number(pick("ModelYear")) : wmiYear,
-        displacement: pick("DisplacementL"),
-        fuel: pick("FuelTypePrimary"),
-        engine: pick("EngineModel") ?? pick("EngineConfiguration"),
-        drive: pick("DriveType"),
-        plant: pick("PlantCity"),
-        body: pick("BodyClass"),
-        raw: Object.fromEntries(
-          Object.entries(row).filter(([, v]) => v && v !== "Not Applicable" && v !== ""),
-        ) as Record<string, string>,
-      };
-      return { ok: true, decode };
+      return { ok: true, decode: mergeVinDecode(vin, row) };
     } catch {
-      if (wmiBrand) {
+      const decode = mergeVinDecode(vin, null);
+      if (decode.brand) return { ok: true, decode };
+      if (brandFromVin(vin)) {
         return {
           ok: true,
           decode: {
             vin,
-            brand: wmiBrand,
-            year: wmiYear,
+            brand: brandFromVin(vin),
+            year: yearFromVin(vin),
             raw: { WMI: vin.slice(0, 3), note: "Lokální WMI, NHTSA nedostupné" },
           },
         };

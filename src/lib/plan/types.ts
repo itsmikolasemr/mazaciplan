@@ -22,6 +22,7 @@ export type Vehicle = {
   drive: Drive;
   powerKw: number | null;
   displacement: string | null;
+  vin?: string;
 };
 
 export type ProductAlt = {

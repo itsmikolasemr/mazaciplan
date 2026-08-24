@@ -17,6 +17,7 @@ import { loadCatalog, type CatalogItem } from "@/lib/plan/catalog";
 import { decodeVinLive, enrichUnknownVehicle } from "@/lib/plan/live";
 import { brandFromVin, extractVin } from "@/lib/plan/sources";
 import type { LubricationPlan, Vehicle } from "@/lib/plan/types";
+import { resolveVinVehicle } from "@/lib/plan/vin";
 import {
   BRANDS,
   modelsForBrand,
@@ -132,23 +133,8 @@ export function MazaciApp() {
           setError(res.error);
           return;
         }
-        const d = res.decode;
-        const match = searchVehicles(
-          [d.brand, d.model, d.year, d.engine].filter(Boolean).join(" "),
-          5,
-        );
-        if (match[0]) {
-          applyVehicle(match[0], "vin");
-          return;
-        }
-        const syn = syntheticVehicle({
-          brand: d.brand ?? brandFromVin(vin) ?? "Neznámá značka",
-          model: d.model ?? "model z VIN",
-          year: d.year,
-          query: `${d.engine ?? ""} ${d.fuel ?? ""} ${d.displacement ?? ""} ${d.body ?? ""}`,
-        });
-        syn.codes = [vin];
-        applyVehicle(syn, "vin");
+        const { vehicle } = resolveVinVehicle(res.decode);
+        applyVehicle(vehicle, "vin");
       } catch {
         setError("VIN dekodér neodpověděl. Zkuste značku a model.");
       } finally {

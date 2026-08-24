@@ -1,7 +1,8 @@
-import vehiclesJson from "@/data/vehicles.json";
-import modelsJson from "@/data/models.json";
-import { formatYears, normalizeText } from "@/lib/utils";
-import type { Vehicle } from "./types";
+import vehiclesJson from "../../data/vehicles.json" with { type: "json" };
+import modelsJson from "../../data/models.json" with { type: "json" };
+import { formatYears, normalizeText } from "../utils.ts";
+import { canonicalBrand } from "./brands.ts";
+import type { Fuel, Vehicle } from "./types.ts";
 
 export const VEHICLES = vehiclesJson as Vehicle[];
 export const MODELS_BY_BRAND = modelsJson as Record<string, string[]>;
@@ -73,25 +74,68 @@ export function matchVinToVehicle(opts: {
   model?: string;
   year?: number;
   engine?: string;
-}): Vehicle[] {
-  const brandN = opts.brand ? normalizeText(opts.brand) : "";
+  fuel?: Fuel;
+  displacement?: string;
+  variant?: string;
+}): { v: Vehicle; score: number }[] {
+  const brandN = opts.brand ? normalizeText(canonicalBrand(opts.brand) ?? opts.brand) : "";
   const modelN = opts.model ? normalizeText(opts.model) : "";
   const year = opts.year;
   const engineN = opts.engine ? normalizeText(opts.engine) : "";
+  const fuel = opts.fuel;
+  const dispN = opts.displacement
+    ? Number.parseFloat(String(opts.displacement).replace(",", "."))
+    : NaN;
+  const extra = normalizeText(opts.variant ?? "");
+  if (!brandN) return [];
+
   const scored: { v: Vehicle; s: number }[] = [];
   for (const v of VEHICLES) {
-    let s = 0;
-    if (brandN && normalizeText(v.brand) === brandN) s += 5;
-    else if (brandN && normalizeText(v.brand).includes(brandN)) s += 3;
-    else if (brandN) continue;
-    if (modelN && normalizeText(v.model).includes(modelN)) s += 4;
-    if (year && v.yearFrom && year >= v.yearFrom && (!v.yearTo || year <= v.yearTo))
-      s += 3;
-    if (engineN && v.codes.some((c) => engineN.includes(normalizeText(c)))) s += 6;
-    if (s >= 5) scored.push({ v, s });
+    const vb = normalizeText(v.brand);
+    if (vb !== brandN && !vb.includes(brandN) && !brandN.includes(vb)) continue;
+
+    let s = vb === brandN ? 10 : 4;
+    const vm = normalizeText(v.model);
+    if (modelN) {
+      if (vm === modelN) s += 22;
+      else if (vm.startsWith(`${modelN} `) || modelN.startsWith(`${vm} `)) s += 6;
+      else if (vm.includes(modelN) || modelN.includes(vm)) s += 4;
+      else continue;
+    } else {
+      continue;
+    }
+
+    if (year) {
+      if (v.yearFrom && year >= v.yearFrom && (!v.yearTo || year <= v.yearTo)) s += 8;
+      else if (v.yearFrom && Math.abs(year - v.yearFrom) <= 2) s += 3;
+      else if (v.yearFrom && year < v.yearFrom - 1) s -= 4;
+    }
+    if (fuel && v.fuel === fuel) s += 6;
+    else if (fuel && v.fuel !== fuel) s -= 3;
+    if (!Number.isNaN(dispN) && v.displacement) {
+      const vd = Number.parseFloat(String(v.displacement).replace(",", "."));
+      const diff = Math.abs(vd - dispN);
+      if (diff < 0.15) s += 8;
+      else if (diff >= 0.35) continue;
+    }
+    if (engineN && v.codes.some((c) => engineN.includes(normalizeText(c)))) s += 12;
+    const hay = normalizeText(`${v.variant} ${v.generation}`);
+    if (
+      extra &&
+      /ecoblue|tdi|jtdm|bluehdi|ecoboost/.test(extra) &&
+      extra.split(" ").some((t) => t.length > 3 && hay.includes(t))
+    )
+      s += 4;
+    if (s >= 24) scored.push({ v, s });
   }
-  scored.sort((a, b) => b.s - a.s);
-  return scored.slice(0, 8).map((x) => x.v);
+  scored.sort((a, b) => {
+    if (b.s !== a.s) return b.s - a.s;
+    const aExact = modelN && normalizeText(a.v.model) === modelN ? 1 : 0;
+    const bExact = modelN && normalizeText(b.v.model) === modelN ? 1 : 0;
+    if (bExact !== aExact) return bExact - aExact;
+    return (b.v.yearFrom ?? 0) - (a.v.yearFrom ?? 0);
+  });
+  return scored.slice(0, 8).map((x) => ({ v: x.v, score: x.s }));
 }
 
 export const STATS = {

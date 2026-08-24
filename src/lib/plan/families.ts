@@ -1,4 +1,6 @@
-import type { FilterRef, Vehicle } from "./types";
+import { normalizeText } from "../utils.ts";
+import { brandIs, canonicalBrand } from "./brands.ts";
+import type { FilterRef, Vehicle } from "./types.ts";
 
 export type FamilyId =
   | "ev"
@@ -28,6 +30,7 @@ export type FamilyId =
   | "mb-m282"
   | "ford-ecoboost10"
   | "ford-ecoblue"
+  | "ford-duratorq"
   | "ford-duratec"
   | "psa-dv5"
   | "psa-dv6"
@@ -482,7 +485,24 @@ const F: Record<FamilyId, Omit<FamilySpec, "id">> = {
     trans: "mt",
     transL: "6MT 1,9–2,2 l",
     filters: [oil("2 241 562", [["Mann", "HU 7020 z"]])],
-    notes: ["AdBlue. Wet belt u 2.0 EcoBlue — schválený olej nutný."],
+    notes: [
+      "AdBlue. Wet belt u 2.0 EcoBlue — schválený olej nutný.",
+      "Transit / Custom / Ranger 2.0: 6,2–6,4 l (RWD až ~7,2 l). Osobní 1.5 EcoBlue ~5,0 l, 2.0 ~5,7 l.",
+    ],
+  },
+  "ford-duratorq": {
+    name: "Ford Duratorq TDCi (Transit 2.2/2.4)",
+    oilKey: "913-D",
+    viscosity: "5W-30",
+    specs: ["WSS-M2C913-C/D", "ACEA A5/B5"],
+    volumeL: 6.2,
+    interval: "15–20 tis. km / 1 rok",
+    coolant: "G12plusplus",
+    coolantL: 8,
+    trans: "mt",
+    transL: "6MT 2,0–2,4 l",
+    filters: [oil("1 710 040", [["Mann", "W 712/75"]])],
+    notes: ["Transit 2.2 TDCi ~6,0–6,2 l s filtrem. 2.4 / 3.2 pětiválec více."],
   },
   "ford-duratec": {
     name: "Ford Duratec / starší",
@@ -922,6 +942,14 @@ const PREFIX: { prefix: string; id: FamilyId }[] = [
   { prefix: "M270", id: "mb-m270" }, { prefix: "M274", id: "mb-m274" }, { prefix: "M264", id: "mb-m264" },
   { prefix: "M254", id: "mb-m254" }, { prefix: "M282", id: "mb-m282" }, { prefix: "OM668", id: "mb-om651" },
   { prefix: "B7DA", id: "ford-ecoboost10" }, { prefix: "B7JB", id: "ford-ecoboost10" },
+  { prefix: "BKFA", id: "ford-ecoblue" }, { prefix: "BKFB", id: "ford-ecoblue" },
+  { prefix: "YMFS", id: "ford-ecoblue" }, { prefix: "YNFS", id: "ford-ecoblue" },
+  { prefix: "YNFA", id: "ford-ecoblue" }, { prefix: "YN2S", id: "ford-ecoblue" },
+  { prefix: "TYDB", id: "ford-ecoblue" }, { prefix: "TYDA", id: "ford-ecoblue" },
+  { prefix: "XUCA", id: "ford-ecoblue" }, { prefix: "XHDA", id: "ford-ecoblue" },
+  { prefix: "HJDA", id: "ford-ecoblue" }, { prefix: "DEPB", id: "ford-ecoblue" },
+  { prefix: "CYFA", id: "ford-duratorq" }, { prefix: "CYFC", id: "ford-duratorq" },
+  { prefix: "DRFC", id: "ford-duratorq" }, { prefix: "P8FA", id: "ford-duratorq" },
   { prefix: "DV5", id: "psa-dv5" }, { prefix: "DV6", id: "psa-dv6" }, { prefix: "EB2", id: "psa-puretech" },
   { prefix: "EP6", id: "psa-ep6" }, { prefix: "K9K", id: "ren-k9k" }, { prefix: "H5HT", id: "ren-h5ht" },
   { prefix: "H5Ht", id: "ren-h5ht" }, { prefix: "2ZR", id: "toyota-2zr" }, { prefix: "M15A", id: "toyota-2zr" },
@@ -952,12 +980,14 @@ export function detectFamily(v: Vehicle): { id: FamilyId; confidence: "high" | "
   const fuel = v.fuel;
   const disp = parseFloat(v.displacement ?? "0") || 0;
   const year = v.yearFrom ?? 2014;
-  const brand = v.brand;
-  const blob = `${v.brand} ${v.model} ${v.generation} ${v.variant} ${v.codes.join(" ")}`.toLowerCase();
+  const brand = canonicalBrand(v.brand) ?? v.brand;
+  const blob = normalizeText(
+    `${v.brand} ${v.model} ${v.generation} ${v.variant} ${v.codes.join(" ")}`,
+  );
 
   for (const code of v.codes) {
     const c = code.toUpperCase().replace(/\s/g, "");
-    if (c.length < 3) continue;
+    if (c.length < 3 || c.length > 10) continue;
     for (const p of PREFIX) {
       const pref = p.prefix.toUpperCase();
       if (c === pref || (pref.length >= 3 && c.startsWith(pref))) {
@@ -986,7 +1016,7 @@ export function detectFamily(v: Vehicle): { id: FamilyId; confidence: "high" | "
   if (/\bhdi\b|\bdv6\b/.test(blob) && !/jtdm|multijet/.test(blob)) {
     return { id: year >= 2017 ? "psa-dv5" : "psa-dv6", confidence: "medium" };
   }
-  if (/\btdi\b|ea288|ea189|ea888|ea211/.test(blob) && VAG.has(brand)) {
+  if (/\btdi\b|ea288|ea189|ea888|ea211/.test(blob) && brandIs(brand, VAG)) {
     if (fuel === "diesel") {
       if (year >= 2024) return { id: "vag-ea288evo", confidence: "medium" };
       if (year >= 2012) return { id: "vag-ea288", confidence: "high" };
@@ -1000,15 +1030,18 @@ export function detectFamily(v: Vehicle): { id: FamilyId; confidence: "high" | "
     if (fuel === "diesel") return { id: "ren-k9k", confidence: "high" };
     return { id: "ren-h5ht", confidence: "medium" };
   }
-  if (/ecoblue|duratorq/.test(blob)) return { id: "ford-ecoblue", confidence: "high" };
-  if (/ecoboost/.test(blob)) {
-    return { id: disp <= 1.1 ? "ford-ecoboost10" : "ford-duratec", confidence: "medium" };
+  if (/ecoblue/.test(blob)) return { id: "ford-ecoblue", confidence: "high" };
+  if (/duratorq/.test(blob) || (/tdci|tddi/.test(blob) && disp >= 2.15)) {
+    return { id: "ford-duratorq", confidence: "high" };
   }
-  if (/firefly|\bgse\b|mhev/.test(blob) && (FCA.has(brand) || brand === "Jeep")) {
+  if (/ecoboost/.test(blob)) {
+    return { id: disp > 0 && disp <= 1.1 ? "ford-ecoboost10" : "ford-duratec", confidence: "medium" };
+  }
+  if (/firefly|\bgse\b|mhev/.test(blob) && (brandIs(brand, FCA) || brandIs(brand, ["Jeep"]))) {
     return { id: "fca-firefly", confidence: "high" };
   }
 
-  if (VAG.has(brand)) {
+  if (brandIs(brand, VAG)) {
     if (fuel === "diesel") {
       if (year >= 2024) return { id: "vag-ea288evo", confidence: "medium" };
       if (year >= 2012) return { id: "vag-ea288", confidence: "medium" };
@@ -1024,7 +1057,7 @@ export function detectFamily(v: Vehicle): { id: FamilyId; confidence: "high" | "
     return { id: "vag-mpi", confidence: "medium" };
   }
 
-  if (BMW.has(brand)) {
+  if (brandIs(brand, BMW)) {
     if (fuel === "diesel") {
       if (disp >= 2.5) return { id: "bmw-n57", confidence: "medium" };
       if (year >= 2014) return { id: "bmw-b47", confidence: "medium" };
@@ -1036,7 +1069,7 @@ export function detectFamily(v: Vehicle): { id: FamilyId; confidence: "high" | "
     return { id: "bmw-n43", confidence: "medium" };
   }
 
-  if (MB.has(brand)) {
+  if (brandIs(brand, MB)) {
     if (fuel === "diesel") return { id: year >= 2016 ? "mb-om654" : "mb-om651", confidence: "medium" };
     if (year >= 2021) return { id: "mb-m254", confidence: "medium" };
     if (disp <= 1.4 && year >= 2018) return { id: "mb-m282", confidence: "medium" };
@@ -1044,13 +1077,27 @@ export function detectFamily(v: Vehicle): { id: FamilyId; confidence: "high" | "
     return { id: "mb-m274", confidence: "medium" };
   }
 
-  if (brand === "Ford") {
-    if (fuel === "diesel") return { id: year >= 2018 ? "ford-ecoblue" : "ford-duratec", confidence: "medium" };
-    if (disp <= 1.1) return { id: "ford-ecoboost10", confidence: "medium" };
+  if (brandIs(brand, ["Ford"])) {
+    const van = /transit|tourneo|ranger/.test(blob);
+    const dieselish = fuel === "diesel" || (van && fuel !== "petrol" && !/ecoboost/.test(blob));
+    if (dieselish) {
+      if (/ecoblue/.test(blob)) return { id: "ford-ecoblue", confidence: "high" };
+      if (van && year >= 2016 && (disp === 0 || disp >= 1.9)) {
+        return { id: "ford-ecoblue", confidence: "high" };
+      }
+      if (van && (disp >= 2.15 || /2[.,]2|2[.,]4|3[.,]2/.test(blob))) {
+        return { id: "ford-duratorq", confidence: "high" };
+      }
+      if (year >= 2018 && (disp === 0 || disp >= 1.9)) {
+        return { id: "ford-ecoblue", confidence: "medium" };
+      }
+      return { id: van && year >= 2011 && disp >= 2.15 ? "ford-duratorq" : "ford-duratec", confidence: "medium" };
+    }
+    if (disp > 0 && disp <= 1.1) return { id: "ford-ecoboost10", confidence: "medium" };
     return { id: "ford-duratec", confidence: "medium" };
   }
 
-  if ((FCA.has(brand) || brand === "Jeep") && !/avenger/.test(blob)) {
+  if ((brandIs(brand, FCA) || brandIs(brand, ["Jeep"])) && !/avenger/.test(blob)) {
     if (fuel === "diesel") {
       if (disp >= 2.1) return { id: "fca-gme22", confidence: "high" };
       if (disp > 0 && disp <= 1.4) return { id: "fca-jtdm13", confidence: "medium" };
@@ -1062,37 +1109,37 @@ export function detectFamily(v: Vehicle): { id: FamilyId; confidence: "high" | "
     return { id: "fca-tjet", confidence: "medium" };
   }
 
-  if (PSA.has(brand) || (brand === "Opel" && year >= 2018) || (brand === "Jeep" && /avenger/.test(blob))) {
+  if (brandIs(brand, PSA) || (brandIs(brand, ["Opel"]) && year >= 2018) || (brandIs(brand, ["Jeep"]) && /avenger/.test(blob))) {
     if (fuel === "diesel") return { id: year >= 2017 ? "psa-dv5" : "psa-dv6", confidence: "medium" };
     if (disp <= 1.2) return { id: "psa-puretech", confidence: "medium" };
     return { id: "psa-ep6", confidence: "medium" };
   }
 
-  if (brand === "Opel") return { id: "gm-dexos", confidence: "medium" };
+  if (brandIs(brand, ["Opel"])) return { id: "gm-dexos", confidence: "medium" };
 
-  if (REN.has(brand)) {
+  if (brandIs(brand, REN)) {
     if (fuel === "hybrid" || fuel === "phev") return { id: "ren-hybrid", confidence: "medium" };
     if (fuel === "diesel") return { id: "ren-k9k", confidence: "medium" };
     return { id: "ren-h5ht", confidence: "medium" };
   }
 
-  if (TOY.has(brand)) {
+  if (brandIs(brand, TOY)) {
     if (fuel === "diesel") return { id: "toyota-d4d", confidence: "medium" };
     if (disp >= 1.9) return { id: "toyota-m20", confidence: "medium" };
     return { id: "toyota-2zr", confidence: "medium" };
   }
 
-  if (HK.has(brand)) {
+  if (brandIs(brand, HK)) {
     if (fuel === "diesel") return { id: "hyundai-crdi", confidence: "medium" };
     return { id: "hyundai-gdi", confidence: "medium" };
   }
 
-  if (brand === "Volvo" || brand === "Polestar") {
+  if (brandIs(brand, ["Volvo", "Polestar"])) {
     return { id: "volvo-drivee", confidence: "medium" };
   }
-  if (brand === "Mazda") return { id: "mazda-sky", confidence: "medium" };
-  if (brand === "Honda") return { id: "honda-ehev", confidence: "medium" };
-  if (brand === "Chevrolet") return { id: "gm-dexos", confidence: "medium" };
+  if (brandIs(brand, ["Mazda"])) return { id: "mazda-sky", confidence: "medium" };
+  if (brandIs(brand, ["Honda"])) return { id: "honda-ehev", confidence: "medium" };
+  if (brandIs(brand, ["Chevrolet"])) return { id: "gm-dexos", confidence: "medium" };
 
   if (fuel === "hybrid" || fuel === "phev") return { id: "generic-hybrid", confidence: "low" };
   if (fuel === "diesel") return { id: "generic-diesel", confidence: "low" };

@@ -1,9 +1,9 @@
-import { formatYears } from "@/lib/utils";
-import { detectFamily, familySpec } from "./families";
-import { brakeProducts, coolantProducts, gearOils, oilsForSpec } from "./products";
-import { sourceLinks } from "./sources";
-import type { FilterRef, LubricationPlan, PlanItem, Vehicle } from "./types";
-import { vehicleLabel } from "./vehicles";
+import { formatYears } from "../utils.ts";
+import { detectFamily, familySpec } from "./families.ts";
+import { brakeProducts, coolantProducts, gearOils, oilsForSpec } from "./products.ts";
+import { sourceLinks } from "./sources.ts";
+import type { FilterRef, LubricationPlan, PlanItem, Vehicle } from "./types.ts";
+import { vehicleLabel } from "./vehicles.ts";
 
 function driveLabel(d: Vehicle["drive"]): string {
   if (d === "awd") return "4×4 / AWD";
@@ -62,7 +62,7 @@ export function buildPlan(
   } else {
     const motorItem: PlanItem = {
       nazev: "Motorový olej",
-      objem: volumeStr(fam.volumeL),
+      objem: volumeStr(oilVolumeL(v, fam)),
       viskozita: fam.viscosity,
       interval_vymeny: fam.interval,
       specifikace: fam.specs,
@@ -163,6 +163,9 @@ export function buildPlan(
       "Motorová řada je odvozena z značky, paliva a roku — ověřte kód motoru na štítku / ve VIN.",
     );
   }
+  if (v.vin) {
+    notes.unshift(`Identifikace z VIN ${v.vin}. Pokud nesedí motorizace, zvolte ji v databázi.`);
+  }
 
   return {
     vozidlo: {
@@ -232,26 +235,51 @@ export function syntheticVehicle(opts: {
   query?: string;
   vin?: string;
   fuel?: Vehicle["fuel"];
+  displacement?: string | null;
+  drive?: Vehicle["drive"];
+  codes?: string[];
+  variant?: string;
 }): Vehicle {
-  const q = `${opts.brand} ${opts.model} ${opts.query ?? ""}`.toLowerCase();
+  const q = `${opts.brand} ${opts.model} ${opts.query ?? ""} ${opts.variant ?? ""}`.toLowerCase();
   let fuel: Vehicle["fuel"] = opts.fuel ?? "petrol";
-  if (/(elektromobil|electric|\bev\b|e-tron|id\.|eq[abcse]|ioniq|model [sxy3])/.test(q))
-    fuel = "electric";
-  else if (/phev|plug-in|e-hybrid/.test(q)) fuel = "phev";
-  else if (/hybrid/.test(q)) fuel = "hybrid";
-  else if (/tdi|diesel|dci|hdi|cdti|crdi|cddi/.test(q)) fuel = "diesel";
+  if (!opts.fuel) {
+    if (/(elektromobil|electric|\bev\b|e-tron|id\.|eq[abcse]|ioniq|model [sxy3])/.test(q))
+      fuel = "electric";
+    else if (/phev|plug-in|e-hybrid/.test(q)) fuel = "phev";
+    else if (/hybrid/.test(q)) fuel = "hybrid";
+    else if (/tdi|diesel|dci|hdi|cdti|crdi|cddi|ecoblue|duratorq|jtdm|tdci/.test(q)) fuel = "diesel";
+  }
+  const dispMatch = (opts.displacement ?? opts.query ?? "").replace(",", ".").match(/(\d+(?:\.\d+)?)\s*(?:l\b)?/i);
+  const displacement =
+    opts.displacement ??
+    (dispMatch && Number(dispMatch[1]) > 0.5 && Number(dispMatch[1]) < 8 ? Number(dispMatch[1]).toFixed(1) : null);
   return {
     id: `syn-${opts.brand}-${opts.model}`.toLowerCase(),
     brand: opts.brand,
     model: opts.model,
     generation: "",
-    variant: opts.query ?? "",
-    codes: [],
+    variant: opts.variant ?? opts.query ?? "",
+    codes: (opts.codes ?? []).filter((c) => c.length <= 10),
     yearFrom: opts.year ?? null,
     yearTo: opts.year ?? null,
     fuel,
-    drive: /4x4|quattro|xdrive|4matic|4motion|awd/.test(q) ? "awd" : "fwd",
+    drive: opts.drive ?? (/4x4|quattro|xdrive|4matic|4motion|awd/.test(q) ? "awd" : "fwd"),
     powerKw: null,
-    displacement: null,
+    displacement,
+    vin: opts.vin,
   };
+}
+
+function oilVolumeL(v: Vehicle, fam: { id: string; volumeL: number }): number {
+  const blob = `${v.model} ${v.variant} ${v.generation}`.toLowerCase();
+  const disp = parseFloat(v.displacement ?? "0") || 0;
+  if (fam.id === "ford-ecoblue") {
+    const bigVan = /ranger/.test(blob) || (/transit|tourneo/.test(blob) && !/connect/.test(blob));
+    if (bigVan) return disp >= 2.8 ? 10.0 : 6.4;
+    if (/connect/.test(blob)) return disp > 0 && disp <= 1.6 ? 5.0 : 5.5;
+    if (disp > 0 && disp <= 1.6) return 5.0;
+    return 5.7;
+  }
+  if (fam.id === "ford-duratorq") return disp >= 2.3 ? 7.0 : 6.2;
+  return fam.volumeL;
 }
