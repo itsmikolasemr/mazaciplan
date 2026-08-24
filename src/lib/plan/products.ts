@@ -192,6 +192,34 @@ export function oilsForSpec(specKey: string, viscosity: string): ProductAlt[] {
       { brand: "Shell", product: "Helix Ultra ECT C3 5W-30" },
       { brand: "Ravenol", product: "VMP 5W-30" },
     ],
+    "FIAT-DS1": [
+      { brand: "HART", product: `HART ${viscosity} C2 Fiat 9.55535-DS1` },
+      { brand: "Liqui Moly", product: "Top Tec 4200 0W-30" },
+      { brand: "Total", product: "Quartz INEO First 0W-30" },
+      { brand: "Shell", product: "Helix Ultra ECT C2 0W-30" },
+      { brand: "Ravenol", product: "FES 0W-30" },
+    ],
+    "FIAT-GS1": [
+      { brand: "HART", product: `HART ${viscosity} C2 Fiat 9.55535-GS1` },
+      { brand: "Liqui Moly", product: "Special Tec V 0W-30" },
+      { brand: "Total", product: "Quartz INEO First 0W-30" },
+      { brand: "Shell", product: "Helix Ultra Professional AV-L 0W-30" },
+      { brand: "Ravenol", product: "VES 0W-30" },
+    ],
+    "FIAT-S2": [
+      { brand: "HART", product: `HART ${viscosity} Fiat 9.55535-S2` },
+      { brand: "Liqui Moly", product: "Top Tec 4300 5W-30" },
+      { brand: "Total", product: "Quartz INEO ECS 5W-30" },
+      { brand: "Shell", product: "Helix Ultra ECT C2 5W-30" },
+      { brand: "Ravenol", product: "FES 5W-30" },
+    ],
+    "FIAT-GH2": [
+      { brand: "HART", product: `HART ${viscosity} C3 Fiat 9.55535-GH2` },
+      { brand: "Liqui Moly", product: "Synthoil High Tech 5W-40" },
+      { brand: "Total", product: "Quartz 9000 Energy 5W-40" },
+      { brand: "Shell", product: "Helix Ultra 5W-40" },
+      { brand: "Ravenol", product: "HCS 5W-40" },
+    ],
     "EV-REDUCER": [
       { brand: "HART", product: "HART ATF / reduktor EV 75W" },
       { brand: "Liqui Moly", product: "Top Tec ATF 1800 / Gear Oil" },
@@ -298,6 +326,11 @@ export function coolantProducts(spec: string): ProductAlt[] {
     ],
     PSA: [
       { brand: "HART", product: "HART G12+ PSA / orange" },
+      { brand: "Liqui Moly", product: "Kühlerfrostschutz KFS 12+" },
+      { brand: "Total", product: "Glacelf Auto Supra" },
+    ],
+    Fiat: [
+      { brand: "HART", product: "HART Paraflu UP / Fiat červená" },
       { brand: "Liqui Moly", product: "Kühlerfrostschutz KFS 12+" },
       { brand: "Total", product: "Glacelf Auto Supra" },
     ],

@@ -55,7 +55,6 @@ export function CatalogDialog({
       <FloatWindow
         title="Katalog produktů"
         onClose={onClose}
-        collapsible={false}
         className="relative w-full max-w-md win-enter"
       >
         <p className="mb-4 text-sm leading-relaxed text-muted">

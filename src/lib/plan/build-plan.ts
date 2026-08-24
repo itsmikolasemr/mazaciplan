@@ -36,6 +36,11 @@ export function buildPlan(
   const fam = familySpec(det.id);
   const years = formatYears(v.yearFrom, v.yearTo);
   const oils = matchCatalog(oilsForSpec(fam.oilKey, fam.viscosity), opts?.catalog);
+  const awd =
+    v.drive === "awd" ||
+    /\b(q4|4x4|quattro|xdrive|4matic|4motion|awd|allrad)\b/i.test(
+      `${v.variant} ${v.model} ${v.generation}`,
+    );
 
   const sekce: LubricationPlan["sekce"] = [];
 
@@ -93,7 +98,7 @@ export function buildPlan(
       ],
     });
 
-    if (v.drive === "awd") {
+    if (awd) {
       sekce.push({
         id: "diferencial",
         nazev: "Diferenciály / 4×4",
@@ -169,7 +174,7 @@ export function buildPlan(
       kod_prevodovky: "",
       vykon: v.powerKw ? `${v.powerKw} kW` : "",
       objem_motoru: v.displacement ? `${v.displacement} l` : "",
-      pohon: driveLabel(v.drive),
+      pohon: driveLabel(awd ? "awd" : v.drive),
       palivo: fuelLabel(v.fuel),
     },
     poznamka_identifikace: vehicleLabel(v),
@@ -193,6 +198,7 @@ function coolantSpecName(id: string): string {
     G48: "BMW LC-18 / G48",
     MB325: "MB 325.0 / 325.6",
     PSA: "PSA / orange silicate-free",
+    Fiat: "Fiat Paraflu UP / 9.55523",
     Toyota: "Toyota Super Long Life (pink)",
     EV: "EV battery coolant (low-conductivity)",
   };

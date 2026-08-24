@@ -33,6 +33,13 @@ export type FamilyId =
   | "psa-dv6"
   | "psa-puretech"
   | "psa-ep6"
+  | "fca-gme22"
+  | "fca-gme20"
+  | "fca-jtdm13"
+  | "fca-jtdm16"
+  | "fca-690t"
+  | "fca-firefly"
+  | "fca-tjet"
   | "ren-k9k"
   | "ren-h5ht"
   | "ren-hybrid"
@@ -547,6 +554,112 @@ const F: Record<FamilyId, Omit<FamilySpec, "id">> = {
     filters: [oil("1109.Y9", [["Mann", "W 712/95"]])],
     notes: ["Prince engine (BMW/PSA) — timing chain, High Pressure pump."],
   },
+  "fca-gme22": {
+    name: "Alfa / FCA 2.2 JTDM (GME)",
+    oilKey: "FIAT-DS1",
+    viscosity: "0W-30",
+    specs: ["Fiat 9.55535-DS1", "ACEA C2"],
+    volumeL: 4.7,
+    interval: "15–20 tis. km / 1 rok",
+    coolant: "Fiat",
+    coolantL: 6.5,
+    trans: "at",
+    transL: "ZF 8HP 8–9 l",
+    filters: [
+      oil("55247712 / 71754231", [["Mann", "HU 7029 z"], ["Mahle", "OX 388D"]]),
+      air("50547323"),
+      cabin("50547321"),
+      fuel("55266770"),
+    ],
+    notes: [
+      "Giorgio 2.2 Multijet II — není PSA HDi. Olej Selenia WR Forward 0W-30 (DS1), ne B71 2290.",
+      "Q4 = zadní pohon + spojka, servis oleje spojky dle plánu ZF/Alfa.",
+    ],
+  },
+  "fca-gme20": {
+    name: "Alfa / FCA 2.0 Turbo (GME)",
+    oilKey: "FIAT-GS1",
+    viscosity: "0W-30",
+    specs: ["Fiat 9.55535-GS1", "ACEA C2"],
+    volumeL: 5.0,
+    interval: "15–20 tis. km / 1 rok",
+    coolant: "Fiat",
+    coolantL: 6.5,
+    trans: "at",
+    transL: "ZF 8HP 8–9 l",
+    filters: [oil("55247712", [["Mann", "HU 7029 z"]])],
+    notes: ["GME 2.0 benzín (Giulia/Stelvio). Selenia Digitek 0W-30 GS1."],
+  },
+  "fca-jtdm13": {
+    name: "FCA 1.3 Multijet",
+    oilKey: "FIAT-S2",
+    viscosity: "5W-30",
+    specs: ["Fiat 9.55535-S1 / S3", "ACEA C2"],
+    volumeL: 3.2,
+    interval: "15–20 tis. km / 1 rok",
+    coolant: "Fiat",
+    coolantL: 5.5,
+    trans: "mt",
+    transL: "1,8–2,2 l 75W-85",
+    filters: [oil("55230804", [["Mann", "W 67/1"]])],
+    notes: ["Malý Multijet (MiTo, Punto, 500X). Low SAPS kvůli DPF."],
+  },
+  "fca-jtdm16": {
+    name: "FCA 1.6 / 2.0 Multijet",
+    oilKey: "FIAT-S2",
+    viscosity: "5W-30",
+    specs: ["Fiat 9.55535-S2 / S3", "ACEA C2"],
+    volumeL: 4.4,
+    interval: "15–20 tis. km / 1 rok",
+    coolant: "Fiat",
+    coolantL: 6.5,
+    trans: "mt",
+    transL: "1,9–2,4 l / DDCT dle výbavy",
+    filters: [oil("55230804 / 71754231", [["Mann", "HU 7025 z"]])],
+    notes: ["Giulietta / 159 / Compass 1.6–2.0 JTDM. Není PSA DV6."],
+  },
+  "fca-690t": {
+    name: "Alfa 2.9 V6 BiTurbo (690T)",
+    oilKey: "FIAT-GH2",
+    viscosity: "5W-40",
+    specs: ["Fiat 9.55535-GH2", "ACEA C3"],
+    volumeL: 6.5,
+    interval: "10–15 tis. km / 1 rok",
+    coolant: "Fiat",
+    coolantL: 10,
+    trans: "at",
+    transL: "ZF 8HP 9 l",
+    filters: [oil("690T", [["Mann", "HU 7029 z"]])],
+    notes: ["Quadrifoglio. Kratší interval, jen schválený 5W-40 GH2."],
+  },
+  "fca-firefly": {
+    name: "FCA GSE FireFly 1.0/1.3/1.5",
+    oilKey: "FIAT-GS1",
+    viscosity: "0W-30",
+    specs: ["Fiat 9.55535-GS1", "ACEA C2"],
+    volumeL: 4.0,
+    interval: "15–20 tis. km / 1 rok",
+    coolant: "Fiat",
+    coolantL: 5.5,
+    trans: "dsg",
+    transL: "7DCT / 6AT dle výbavy",
+    filters: [oil("6810 0998AA", [["Mann", "W 67/1"]])],
+    notes: ["Tonale / 500 / Compass e-Hybrid. Mild-hybrid 48V."],
+  },
+  "fca-tjet": {
+    name: "FCA 1.4 T-Jet / MultiAir",
+    oilKey: "FIAT-S2",
+    viscosity: "5W-40",
+    specs: ["Fiat 9.55535-S2", "ACEA C3"],
+    volumeL: 3.5,
+    interval: "15 tis. km / 1 rok",
+    coolant: "Fiat",
+    coolantL: 5.5,
+    trans: "mt",
+    transL: "1,8–2,2 l",
+    filters: [oil("55230804", [["Mann", "W 67/1"]])],
+    notes: [],
+  },
   "ren-k9k": {
     name: "Renault 1.5 dCi (K9K)",
     oilKey: "RN0720",
@@ -817,12 +930,14 @@ const PREFIX: { prefix: string; id: FamilyId }[] = [
   { prefix: "D4FB", id: "hyundai-crdi" }, { prefix: "B420", id: "volvo-drivee" }, { prefix: "D420", id: "volvo-drivee" },
   { prefix: "PE-VPS", id: "mazda-sky" }, { prefix: "LFC", id: "honda-ehev" }, { prefix: "Z10XE", id: "gm-dexos" },
   { prefix: "Z12XE", id: "gm-dexos" }, { prefix: "Z13DT", id: "gm-dexos" },
+  { prefix: "690T", id: "fca-690t" }, { prefix: "GSE13", id: "fca-firefly" },
 ];
 
 const VAG = new Set(["Škoda", "VW", "Audi", "Seat", "Cupra"]);
 const BMW = new Set(["BMW", "Mini", "Alpina"]);
 const MB = new Set(["Mercedes", "Maybach", "Smart"]);
-const PSA = new Set(["Peugeot", "Citroën", "DS", "Opel", "Fiat", "Abarth", "Alfa Romeo", "Jeep", "Lancia"]);
+const PSA = new Set(["Peugeot", "Citroën", "DS"]);
+const FCA = new Set(["Fiat", "Abarth", "Alfa Romeo", "Lancia", "Chrysler", "Dodge", "Maserati"]);
 const REN = new Set(["Renault", "Dacia", "Nissan", "Mitsubishi", "Alpine"]);
 const TOY = new Set(["Toyota", "Lexus"]);
 const HK = new Set(["Hyundai", "Kia", "Genesis"]);
@@ -834,19 +949,64 @@ export function familySpec(id: FamilyId): FamilySpec {
 export function detectFamily(v: Vehicle): { id: FamilyId; confidence: "high" | "medium" | "low" } {
   if (v.fuel === "electric") return { id: "ev", confidence: "high" };
 
+  const fuel = v.fuel;
+  const disp = parseFloat(v.displacement ?? "0") || 0;
+  const year = v.yearFrom ?? 2014;
+  const brand = v.brand;
+  const blob = `${v.brand} ${v.model} ${v.generation} ${v.variant} ${v.codes.join(" ")}`.toLowerCase();
+
   for (const code of v.codes) {
     const c = code.toUpperCase().replace(/\s/g, "");
+    if (c.length < 3) continue;
     for (const p of PREFIX) {
-      if (c.startsWith(p.prefix.toUpperCase()) || p.prefix.toUpperCase().startsWith(c)) {
+      const pref = p.prefix.toUpperCase();
+      if (c === pref || (pref.length >= 3 && c.startsWith(pref))) {
         return { id: p.id, confidence: "high" };
       }
     }
+    if (/^552\d{4,}$/.test(c)) {
+      if (fuel === "diesel" || disp >= 2.1 || /jtdm|2\.2/.test(blob)) {
+        return { id: "fca-gme22", confidence: "high" };
+      }
+      if (disp >= 1.8 || /2\.0/.test(blob)) return { id: "fca-gme20", confidence: "high" };
+      return { id: "fca-firefly", confidence: "medium" };
+    }
   }
 
-  const year = v.yearFrom ?? 2014;
-  const disp = parseFloat(v.displacement ?? "0");
-  const brand = v.brand;
-  const fuel = v.fuel;
+  if (/jtdm|\bmultijet\b|\bjtd\b/.test(blob)) {
+    if (disp >= 2.1 || /2[.,]2/.test(blob)) return { id: "fca-gme22", confidence: "high" };
+    if (disp > 0 && disp <= 1.4) return { id: "fca-jtdm13", confidence: "high" };
+    return { id: "fca-jtdm16", confidence: "high" };
+  }
+  if (/quadrifoglio|2[.,]9|biturbo|690t/.test(blob) && (disp >= 2.7 || /v6/.test(blob))) {
+    return { id: "fca-690t", confidence: "high" };
+  }
+  if (/puretech|\beb2\b/.test(blob)) return { id: "psa-puretech", confidence: "high" };
+  if (/bluehdi|\bdv5\b/.test(blob)) return { id: "psa-dv5", confidence: "high" };
+  if (/\bhdi\b|\bdv6\b/.test(blob) && !/jtdm|multijet/.test(blob)) {
+    return { id: year >= 2017 ? "psa-dv5" : "psa-dv6", confidence: "medium" };
+  }
+  if (/\btdi\b|ea288|ea189|ea888|ea211/.test(blob) && VAG.has(brand)) {
+    if (fuel === "diesel") {
+      if (year >= 2024) return { id: "vag-ea288evo", confidence: "medium" };
+      if (year >= 2012) return { id: "vag-ea288", confidence: "high" };
+      if (year >= 2008) return { id: "vag-ea189", confidence: "high" };
+      return { id: "vag-pd", confidence: "medium" };
+    }
+    if (disp >= 1.8) return { id: "vag-ea888", confidence: "high" };
+    return { id: "vag-ea211", confidence: "medium" };
+  }
+  if (/\bdci\b|k9k|\btce\b/.test(blob)) {
+    if (fuel === "diesel") return { id: "ren-k9k", confidence: "high" };
+    return { id: "ren-h5ht", confidence: "medium" };
+  }
+  if (/ecoblue|duratorq/.test(blob)) return { id: "ford-ecoblue", confidence: "high" };
+  if (/ecoboost/.test(blob)) {
+    return { id: disp <= 1.1 ? "ford-ecoboost10" : "ford-duratec", confidence: "medium" };
+  }
+  if (/firefly|\bgse\b|mhev/.test(blob) && (FCA.has(brand) || brand === "Jeep")) {
+    return { id: "fca-firefly", confidence: "high" };
+  }
 
   if (VAG.has(brand)) {
     if (fuel === "diesel") {
@@ -890,11 +1050,25 @@ export function detectFamily(v: Vehicle): { id: FamilyId; confidence: "high" | "
     return { id: "ford-duratec", confidence: "medium" };
   }
 
-  if (PSA.has(brand)) {
+  if ((FCA.has(brand) || brand === "Jeep") && !/avenger/.test(blob)) {
+    if (fuel === "diesel") {
+      if (disp >= 2.1) return { id: "fca-gme22", confidence: "high" };
+      if (disp > 0 && disp <= 1.4) return { id: "fca-jtdm13", confidence: "medium" };
+      return { id: "fca-jtdm16", confidence: "medium" };
+    }
+    if (disp >= 2.7) return { id: "fca-690t", confidence: "medium" };
+    if (disp >= 1.8) return { id: "fca-gme20", confidence: "medium" };
+    if (year >= 2018 || fuel === "hybrid" || fuel === "phev") return { id: "fca-firefly", confidence: "medium" };
+    return { id: "fca-tjet", confidence: "medium" };
+  }
+
+  if (PSA.has(brand) || (brand === "Opel" && year >= 2018) || (brand === "Jeep" && /avenger/.test(blob))) {
     if (fuel === "diesel") return { id: year >= 2017 ? "psa-dv5" : "psa-dv6", confidence: "medium" };
     if (disp <= 1.2) return { id: "psa-puretech", confidence: "medium" };
     return { id: "psa-ep6", confidence: "medium" };
   }
+
+  if (brand === "Opel") return { id: "gm-dexos", confidence: "medium" };
 
   if (REN.has(brand)) {
     if (fuel === "hybrid" || fuel === "phev") return { id: "ren-hybrid", confidence: "medium" };
@@ -918,7 +1092,7 @@ export function detectFamily(v: Vehicle): { id: FamilyId; confidence: "high" | "
   }
   if (brand === "Mazda") return { id: "mazda-sky", confidence: "medium" };
   if (brand === "Honda") return { id: "honda-ehev", confidence: "medium" };
-  if (brand === "Chevrolet" || (brand === "Opel" && year < 2019)) return { id: "gm-dexos", confidence: "medium" };
+  if (brand === "Chevrolet") return { id: "gm-dexos", confidence: "medium" };
 
   if (fuel === "hybrid" || fuel === "phev") return { id: "generic-hybrid", confidence: "low" };
   if (fuel === "diesel") return { id: "generic-diesel", confidence: "low" };

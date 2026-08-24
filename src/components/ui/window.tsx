@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { X } from "lucide-react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export function FloatWindow({
@@ -8,7 +9,6 @@ export function FloatWindow({
   bodyClassName,
   toolbar,
   onClose,
-  collapsible = true,
   variant = "window",
 }: {
   title?: string;
@@ -17,43 +17,33 @@ export function FloatWindow({
   bodyClassName?: string;
   toolbar?: ReactNode;
   onClose?: () => void;
-  collapsible?: boolean;
   variant?: "window" | "widget";
 }) {
-  const [min, setMin] = useState(false);
-
   if (variant === "widget") {
     return <section className={cn("win win-widget", className)}>{children}</section>;
   }
 
+  const hasBar = Boolean(title || toolbar || onClose);
+
   return (
-    <section className={cn("win", min && "win-min", className)}>
-      <header className={cn("win-chrome", !title && !toolbar && "win-chrome-slim")}>
+    <section className={cn("win", className)}>
+      <header className={cn("win-chrome", !hasBar && "win-chrome-slim")}>
         <span className="win-grabber" aria-hidden />
-        <div className="win-bar">
-          <div className="win-lights">
-            {onClose ? (
-              <button type="button" className="tl tl-close" aria-label="Zavřít" onClick={onClose} />
-            ) : (
-              <span className="tl tl-close tl-idle" />
-            )}
-            {collapsible ? (
-              <button
-                type="button"
-                className="tl tl-min"
-                aria-label={min ? "Obnovit okno" : "Minimalizovat"}
-                onClick={() => setMin((v) => !v)}
-              />
-            ) : (
-              <span className="tl tl-min tl-idle" />
-            )}
-            <span className="tl tl-max tl-idle" />
+        {hasBar ? (
+          <div className="win-bar">
+            {title ? <p className="win-title">{title}</p> : <span className="win-title" />}
+            <div className="win-tools no-print">
+              {toolbar}
+              {onClose ? (
+                <button type="button" className="win-x" aria-label="Zavřít" onClick={onClose}>
+                  <X className="size-4" />
+                </button>
+              ) : null}
+            </div>
           </div>
-          {title ? <p className="win-title">{title}</p> : null}
-          <div className="win-tools no-print">{toolbar}</div>
-        </div>
+        ) : null}
       </header>
-      {min ? null : <div className={cn("win-body", bodyClassName)}>{children}</div>}
+      <div className={cn("win-body", bodyClassName)}>{children}</div>
     </section>
   );
 }

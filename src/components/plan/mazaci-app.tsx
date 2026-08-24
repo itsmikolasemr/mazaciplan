@@ -229,7 +229,7 @@ export function MazaciApp() {
           </div>
         </header>
 
-        <FloatWindow collapsible={false}>
+        <FloatWindow>
           <div className="seg mb-3">
             {(
               [
@@ -413,7 +413,7 @@ export function MazaciApp() {
         ) : null}
 
         {loading ? (
-          <FloatWindow title="Dekódování VIN" className="win-enter" collapsible={false}>
+          <FloatWindow title="Dekódování VIN" className="win-enter">
             <div className="px-2 py-10 text-center">
               <Droplets className="mx-auto mb-3 size-8 animate-pulse text-hart" />
               <p className="text-lg font-semibold text-fg">Čtu výrobce z NHTSA…</p>
